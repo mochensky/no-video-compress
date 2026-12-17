@@ -15,7 +15,7 @@ A plugin for [exteraGram](https://exteragram.app/) that lets you send videos in 
 ## Installation
 
 1. Enable plugins in **exteraGram Preferences → Plugins**. You'll need exteraGram 13.1.1 or later.
-2. Open [Releases](https://github.com/mochensky/no_video_compress/releases) and download `no_video_compress.plugin` from **Assets** under version **1.0.0**.
+2. Open [Releases](https://github.com/mochensky/no-video-compress/releases) and download `no_video_compress.plugin` from **Assets** under version **1.0.0**.
 3. Send the file to **Saved Messages** in exteraGram, tap it and install the plugin.
 
 ## How to use
