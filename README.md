@@ -1,44 +1,77 @@
 # No Video Compress
 
-Send videos from the gallery in their original quality and play them right in the chat. This [exteraGram](https://exteragram.app/) plugin can skip a second round of compression, which is especially useful for edited clips and screen recordings you've already exported.
+<p align="center">
+  <img src="assets/icon.png" alt="No Video Compress" width="160">
+</p>
 
-[Download the plugin](https://github.com/mochensky/no-video-compress/releases) · Version **1.1.0** · Requires **exteraGram 13.1.1** or later on Android
+A plugin for [exteraGram](http://t.me/exteraGram) and [AyuGram](https://t.me/ayugram) that sends videos from the gallery in their original quality, without a second round of compression. The video still plays right in the chat.
 
-## Installation
+> [!NOTE]
+> Requires **exteraGram [13.1.1+](https://t.me/exteraReleases/160)** or **AyuGram [2026.11.04+](https://t.me/AyuGramReleases/65)** on Android.
+
+## Contents
+
+- [Features](#features)
+- [Quick start](#quick-start)
+- [Sending a video](#sending-a-video)
+- [How Auto mode works](#how-auto-mode-works)
+- [Settings](#settings)
+- [Limitations](#limitations)
+- [Links](#links)
+- [License](#license)
+
+## Features
+
+**Sending**
+
+- **Original quality** - eligible videos are sent without re-encoding.
+- **Plays in the chat** - the file arrives as a regular video.
+- **Made for edits** - handy for edited clips, screen recordings and videos from social media.
+
+**Control**
+
+- **Three modes** - Auto, Original and Telegram settings.
+- **Quick switching** - the mode is changed right from the attachment menu.
+- **Network limits** - separate size limits for Wi-Fi and mobile data.
+- **Smart mode** - leaves heavy videos to the app when re-encoding would noticeably shrink them.
+
+**Interface**
+
+- **19 languages** - the plugin follows Telegram's interface language.
+- **Notifications** - shows the original file size when compression is skipped.
+
+## Quick start
 
 1. Enable plugins in **exteraGram Preferences → Plugins**.
-2. Download `no_video_compress.plugin` from **Assets** on the [Releases page](https://github.com/mochensky/no-video-compress/releases).
-3. Send the file to **Saved Messages** in exteraGram, tap it and follow the installation prompts.
+2. Download `no_video_compress.plugin` from the [releases page](https://github.com/mochensky/no-video-compress/releases/latest).
+3. Send the file to **Saved Messages**, tap it and follow the installation prompts.
 
 ## Sending a video
 
 Open the attachment panel, select a video from the gallery and send it as usual. The plugin starts in **Auto** mode.
 
-To switch modes, open **⋮** in the attachment panel and tap **Video | Auto**. Each tap cycles through the modes below. The label shows the current mode.
+To switch modes, open **⋮** in the attachment panel and tap **Video | Auto**. Each tap cycles through the modes, the label shows the current one.
 
 | Mode | What happens |
 | --- | --- |
 | **Auto** | The plugin checks the file size, network, codec and Smart mode settings. |
-| **Original** | The plugin skips re-encoding for eligible videos regardless of size, codec or network. |
-| **Telegram settings** | exteraGram decides how to process the video. |
+| **Original** | Re-encoding is skipped for eligible videos regardless of size, codec or network. |
+| **Telegram settings** | The app decides how to process the video. |
 
-**The selected mode also applies to subsequent videos.** Tap the menu item again to cycle back to **Auto**. Reloading the plugin also resets the mode to **Auto**.
-
-> [!NOTE]
-> The plugin supports local `.mp4` and `.m4v` files. If you trim, crop, mute, adjust the volume or add effects in exteraGram, the app processes the video as usual to preserve your edits. Stories and round video messages also use the app's standard processing.
+The selected mode also applies to subsequent videos. Reloading the plugin resets it to **Auto**.
 
 ## How Auto mode works
 
-The original file must fit the current network's size limit and use an allowed video codec. These checks apply even when **Smart mode** is on.
+The original file must fit the size limit of the current network and use an allowed video codec.
 
-By default, the limit is **100 MB on Wi-Fi** and **50 MB on mobile data**. Ethernet uses the Wi-Fi limit. If Android can't identify the connection type, the plugin uses the mobile limit for metered connections and the Wi-Fi limit for unmetered ones.
+By default, the limit is **100 MB on Wi-Fi** and **50 MB on mobile data**. Ethernet uses the Wi-Fi limit. If Android can't identify the connection type, the mobile limit applies to metered connections and the Wi-Fi limit to unmetered ones.
 
-With **Smart mode** enabled, the plugin lets exteraGram process an eligible video when **both** conditions apply.
+With **Smart mode** enabled, the app processes an eligible video when **both** conditions apply:
 
-- The original file averages more than **8 Mbps**.
-- Re-encoding is expected to reduce the file size by more than **10%**.
+- the original file averages more than **8 Mbps**;
+- re-encoding is expected to reduce the file size by more than **10%**.
 
-For example, an 80 MB H.264 video on Wi-Fi stays in its original quality if re-encoding would only reduce it to 76 MB. On mobile data, the same video exceeds the default 50 MB limit, so exteraGram handles it. Choose **Original** to send it at full quality on either network.
+For example, an 80 MB H.264 video on Wi-Fi stays original if re-encoding would only reduce it to 76 MB. On mobile data the same video exceeds the 50 MB limit, so the app handles it. Choose **Original** to send it at full quality on either network.
 
 ## Settings
 
@@ -46,14 +79,24 @@ For example, an 80 MB H.264 video on Wi-Fi stays in its original quality if re-e
 | --- | --- | --- |
 | Skip compression | On | Enables the plugin's processing rules and mode switcher. |
 | Smart mode | On | Adds the bitrate and estimated savings checks in Auto mode. |
-| Video codecs | H.264 + H.265 (HEVC) | Choose H.264 only, both codecs or any detected video codec. |
+| Video codecs | H.264 + H.265 (HEVC) | H.264 only, both codecs or any detected video codec. |
 | Wi-Fi, MB | 100 | Maximum original file size on Wi-Fi in Auto mode. |
 | Mobile data, MB | 50 | Maximum original file size on mobile data in Auto mode. |
 | Attachment menu button | On | Shows the mode switcher in the **⋮** menu. |
-| Notifications | On | Shows the original file size when the plugin skips compression. |
+| Notifications | On | Shows the original file size when compression is skipped. |
 
-The plugin follows Telegram's interface language and supports 19 languages.
+## Limitations
 
-## Author
+- Only local `.mp4` and `.m4v` files are supported.
+- Trimmed, cropped, muted or edited videos (volume, effects) are processed by the app as usual to keep your changes.
+- Stories and round video messages use the standard processing.
 
-[Telegram](https://t.me/mochensky) · [GitHub](https://github.com/mochensky) · [Repository](https://github.com/mochensky/no-video-compress)
+Found a bug? [Open an issue](https://github.com/mochensky/no-video-compress/issues) and attach the error log, the name of your client and its version.
+
+## Links
+
+- [exteraGram Utilities](https://t.me/exteraPluginsSup/1380)
+
+## License
+
+MIT
