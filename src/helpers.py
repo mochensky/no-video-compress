@@ -3,6 +3,10 @@ def java_class(name):
     return Class.forName(name, False, loader)
 
 
+def on_main_thread():
+    return bool(Looper.getMainLooper().isCurrentThread())
+
+
 def has_edits(video):
     if video.muted or video.roundVideo or video.isStory or video.startTime > 0:
         return True

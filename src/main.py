@@ -2,16 +2,17 @@ class NoVideoCompressPlugin(BasePlugin):
     def on_plugin_load(self):
         self.active = True
         self.lock = RLock()
-        self.mode = AUTO
         self.codecs = {}
+        self.decisions = {}
         self.notified = {}
         self.menus = {}
         self.ref = jclass("java.lang.ref.WeakReference")
         self.system = jclass("java.lang.System")
 
-        info = java_class("org.telegram.messenger.VideoEditedInfo")
-        if not self.hook_all_methods(info, "needConvert", ConversionHook(self)):
-            raise RuntimeError("VideoEditedInfo.needConvert unavailable")
+        self.hooked = self.install_video_hooks()
+        if not self.hooked:
+            self.log("Hooks unavailable, videos are changed when a message is sent")
+            self.add_on_send_message_hook()
 
         try:
             alert = java_class("org.telegram.ui.Components.ChatAttachAlert")
@@ -29,14 +30,49 @@ class NoVideoCompressPlugin(BasePlugin):
 
         run_on_ui_thread(self.refresh_language, 300)
 
+    def install_video_hooks(self):
+        try:
+            media = java_class("org.telegram.messenger.MediaController")
+            self.hook_all_methods(media, "scheduleVideoConvert", SourceGuardHook(self))
+        except Exception as error:
+            self.log("Source guard unavailable: " + str(error))
+
+        try:
+            storage = java_class("org.telegram.messenger.MessagesStorage")
+            self.hook_all_methods(storage, "getSentFile", SentFileHook(self))
+        except Exception as error:
+            self.log("Sent file check unavailable: " + str(error))
+
+        try:
+            info = java_class("org.telegram.messenger.VideoEditedInfo")
+            return bool(self.hook_all_methods(info, "needConvert", ConversionHook(self)))
+        except Exception as error:
+            self.log("Video hook unavailable: " + str(error))
+            return False
+
     def on_plugin_unload(self):
         self.active = False
-        for _, item_ref in self.menus.values():
-            item = item_ref.get()
-            if item is not None:
-                run_on_ui_thread(lambda view=item: view.setVisibility(8))
+        items, self.menus = [refs[1] for refs in self.menus.values()], {}
+        self.decisions.clear()
+        self.codecs.clear()
+        self.notified.clear()
 
-        self.menus.clear()
+        def clean_menus():
+            for item_ref in items:
+                try:
+                    item = item_ref.get()
+                    if item is None:
+                        continue
+
+                    item.setVisibility(8)
+                    item.setOnClickListener(None)
+                    parent = item.getParent()
+                    if parent is not None:
+                        parent.removeView(item)
+                except Exception as error:
+                    self.log("Remove button: " + str(error))
+
+        run_on_ui_thread(clean_menus)
 
     def refresh_language(self):
         if not self.active:
@@ -46,9 +82,20 @@ class NoVideoCompressPlugin(BasePlugin):
         if language != self.get_setting("_ui_language", ""):
             self.set_setting("_ui_language", language, reload_settings=True)
 
+    def choice(self, key, default, count):
+        try:
+            value = int(self.get_setting(key, default))
+        except (ValueError, TypeError):
+            return default
+
+        return value if 0 <= value < count else default
+
+    def current_mode(self):
+        return self.choice("mode", AUTO, len(MODES))
+
     def mode_text(self):
         t = strings()
-        return t["label"] + " | " + t[MODES[self.mode]]
+        return t["label"] + " | " + t[MODES[self.current_mode()]]
 
     def track_menu(self, menu):
         self.menus = {key: refs for key, refs in self.menus.items() if refs[0].get() is not None}
@@ -65,7 +112,7 @@ class NoVideoCompressPlugin(BasePlugin):
             if not self.active or view is None:
                 return
 
-            self.mode = (self.mode + 1) % len(MODES)
+            self.set_setting("mode", (self.current_mode() + 1) % len(MODES))
             view.setText(self.mode_text())
 
         item.setOnClickListener(OnClickListener(click))
@@ -96,14 +143,6 @@ class NoVideoCompressPlugin(BasePlugin):
             limit = default
 
         return (limit if limit > 0 else default) * MIB
-
-    def allowed_codecs(self):
-        try:
-            index = int(self.get_setting("codecs", 1))
-        except (ValueError, TypeError):
-            index = 1
-
-        return CODECS[index if 0 <= index < len(CODECS) else 1]
 
     def cached_codec(self, path, size, modified):
         key = (path, size, modified)
@@ -136,7 +175,7 @@ class NoVideoCompressPlugin(BasePlugin):
         if self.get_setting("smart", True) and self.worth_converting(video, size):
             return False
 
-        allowed = self.allowed_codecs()
+        allowed = CODECS[self.choice("codecs", 1, len(CODECS))]
         codec = self.cached_codec(path, size, modified)
         return bool(codec) and (allowed is None or codec in allowed)
 
@@ -153,13 +192,88 @@ class NoVideoCompressPlugin(BasePlugin):
         if size <= 0:
             return False
 
-        original = self.mode == ORIGINAL or (
-            self.mode == AUTO and self.automatic(video, path, size, file.lastModified())
+        mode = self.current_mode()
+        original = mode == ORIGINAL or (
+            mode == AUTO and self.automatic(video, path, size, file.lastModified())
         )
         if original:
             self.notify_original(path, size)
 
         return original
+
+    def keep_original(self, video):
+        key = int(self.system.identityHashCode(video))
+        with self.lock:
+            known = self.decisions.get(key)
+            if known is not None and known.get() == video:
+                return False
+
+        if self.can_skip(video):
+            video.bitrate = SOURCE_BITRATE
+            return True
+
+        with self.lock:
+            self.decisions = {k: ref for k, ref in self.decisions.items() if ref.get() is not None}
+            self.decisions[key] = self.ref(video)
+
+        return False
+
+    def can_reuse(self, key, document):
+        match = SENT_KEY.fullmatch(key)
+        mode = self.current_mode()
+        if not match or mode == TELEGRAM or not self.get_setting("enabled", True):
+            return True
+
+        path, size = match[1], int(match[2])
+        document = cast(jclass("org.telegram.tgnet.TLRPC$Document"), document)
+        if mode == AUTO:
+            duration = 0
+            for i in range(document.attributes.size()):
+                duration = max(duration, getattr(document.attributes.get(i), "duration", 0))
+
+            video = SimpleNamespace(
+                originalDuration=duration * 1000000, estimatedSize=document.size, bitrate=0
+            )
+            if not self.automatic(video, path, size, File(path).lastModified()):
+                return True
+
+        if document.size != size:
+            return False
+
+        self.notify_original(path, size)
+        return True
+
+    def on_send_message_hook(self, account, params):
+        try:
+            video, document = params.videoEditedInfo, params.document
+            if (
+                self.hooked
+                or video is None
+                or document is None
+                or document.access_hash != 0
+                or params.retryMessageObject is not None
+                or not video.needConvert()
+                or not self.can_skip(video)
+            ):
+                return HookResult()
+
+            path = str(video.originalPath)
+            width, height = video.originalWidth, video.originalHeight
+            if video.rotationValue in (90, 270):
+                width, height = height, width
+
+            for i in range(document.attributes.size()):
+                attribute = document.attributes.get(i)
+                if hasattr(attribute, "supports_streaming") and width > 0 and height > 0:
+                    attribute.w, attribute.h = width, height
+
+            document.size = File(path).length()
+            params.path = path
+            video.bitrate = SOURCE_BITRATE
+            return HookResult(strategy=HookStrategy.MODIFY, params=params)
+        except Exception as error:
+            self.log("Send video: " + str(error))
+            return HookResult()
 
     def notify_original(self, path, size):
         now = time.monotonic()
@@ -188,6 +302,7 @@ class NoVideoCompressPlugin(BasePlugin):
         return [
             Header(text=t["video"]),
             Switch(key="enabled", text=t["enabled"], default=True),
+            Selector(key="mode", text=t["mode"], default=AUTO, items=[t[name] for name in MODES]),
             Switch(key="smart", text=t["smart"], default=True),
             Selector(
                 key="codecs",

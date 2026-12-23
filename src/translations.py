@@ -2,6 +2,7 @@ STRINGS = {
     "en": {
         "video": "Sending videos",
         "enabled": "Skip compression",
+        "mode": "Mode",
         "smart": "Smart mode",
         "codecs": "Video codecs",
         "any": "Any",
@@ -22,6 +23,7 @@ STRINGS = {
     "ru": {
         "video": "Отправка видео",
         "enabled": "Без сжатия",
+        "mode": "Режим",
         "smart": "Умный режим",
         "codecs": "Видеокодеки",
         "any": "Любые",
@@ -42,6 +44,7 @@ STRINGS = {
     "uk": {
         "video": "Надсилання відео",
         "enabled": "Без стиснення",
+        "mode": "Режим",
         "smart": "Розумний режим",
         "codecs": "Відеокодеки",
         "any": "Будь-які",
@@ -62,6 +65,7 @@ STRINGS = {
     "be": {
         "video": "Адпраўка відэа",
         "enabled": "Без сціскання",
+        "mode": "Рэжым",
         "smart": "Разумны рэжым",
         "codecs": "Відэакодэкі",
         "any": "Любыя",
@@ -82,6 +86,7 @@ STRINGS = {
     "kk": {
         "video": "Бейне жіберу",
         "enabled": "Сығусыз жіберу",
+        "mode": "Режим",
         "smart": "Ақылды режим",
         "codecs": "Бейне кодектері",
         "any": "Кез келген",
@@ -102,6 +107,7 @@ STRINGS = {
     "uz": {
         "video": "Video yuborish",
         "enabled": "Siqmasdan yuborish",
+        "mode": "Rejim",
         "smart": "Aqlli rejim",
         "codecs": "Video kodeklari",
         "any": "Barchasi",
@@ -122,6 +128,7 @@ STRINGS = {
     "es": {
         "video": "Envío de vídeos",
         "enabled": "Enviar sin comprimir",
+        "mode": "Modo",
         "smart": "Modo inteligente",
         "codecs": "Códecs de vídeo",
         "any": "Todos",
@@ -142,6 +149,7 @@ STRINGS = {
     "pt": {
         "video": "Envio de vídeos",
         "enabled": "Enviar sem compressão",
+        "mode": "Modo",
         "smart": "Modo inteligente",
         "codecs": "Codecs de vídeo",
         "any": "Todos",
@@ -162,6 +170,7 @@ STRINGS = {
     "de": {
         "video": "Videoversand",
         "enabled": "Ohne Komprimierung senden",
+        "mode": "Modus",
         "smart": "Intelligenter Modus",
         "codecs": "Videocodecs",
         "any": "Alle",
@@ -182,6 +191,7 @@ STRINGS = {
     "fr": {
         "video": "Envoi de vidéos",
         "enabled": "Envoyer sans compression",
+        "mode": "Mode",
         "smart": "Mode intelligent",
         "codecs": "Codecs vidéo",
         "any": "Tous",
@@ -202,6 +212,7 @@ STRINGS = {
     "it": {
         "video": "Invio video",
         "enabled": "Invia senza compressione",
+        "mode": "Modalità",
         "smart": "Modalità intelligente",
         "codecs": "Codec video",
         "any": "Tutti",
@@ -222,6 +233,7 @@ STRINGS = {
     "pl": {
         "video": "Wysyłanie filmów",
         "enabled": "Wyślij bez kompresji",
+        "mode": "Tryb",
         "smart": "Tryb inteligentny",
         "codecs": "Kodeki wideo",
         "any": "Wszystkie",
@@ -242,6 +254,7 @@ STRINGS = {
     "tr": {
         "video": "Video gönderimi",
         "enabled": "Sıkıştırmadan gönder",
+        "mode": "Mod",
         "smart": "Akıllı mod",
         "codecs": "Video kodekleri",
         "any": "Tümü",
@@ -262,6 +275,7 @@ STRINGS = {
     "id": {
         "video": "Pengiriman video",
         "enabled": "Kirim tanpa kompresi",
+        "mode": "Mode",
         "smart": "Mode pintar",
         "codecs": "Kodek video",
         "any": "Semua",
@@ -282,6 +296,7 @@ STRINGS = {
     "zh": {
         "video": "发送视频",
         "enabled": "不压缩视频",
+        "mode": "模式",
         "smart": "智能模式",
         "codecs": "视频编码",
         "any": "全部",
@@ -302,6 +317,7 @@ STRINGS = {
     "ja": {
         "video": "動画の送信",
         "enabled": "圧縮せずに送信",
+        "mode": "モード",
         "smart": "スマートモード",
         "codecs": "動画コーデック",
         "any": "すべて",
@@ -322,6 +338,7 @@ STRINGS = {
     "ko": {
         "video": "동영상 전송",
         "enabled": "압축 없이 전송",
+        "mode": "모드",
         "smart": "스마트 모드",
         "codecs": "동영상 코덱",
         "any": "모두",
@@ -342,6 +359,7 @@ STRINGS = {
     "ar": {
         "video": "إرسال الفيديو",
         "enabled": "إرسال بدون ضغط",
+        "mode": "الوضع",
         "smart": "الوضع الذكي",
         "codecs": "ترميزات الفيديو",
         "any": "الكل",
@@ -362,6 +380,7 @@ STRINGS = {
     "fa": {
         "video": "ارسال ویدیو",
         "enabled": "ارسال بدون فشرده‌سازی",
+        "mode": "حالت",
         "smart": "حالت هوشمند",
         "codecs": "کدک‌های ویدیو",
         "any": "همه",
