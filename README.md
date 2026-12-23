@@ -58,7 +58,7 @@ To switch modes, open **⋮** in the attachment panel and tap **Video | Auto**. 
 | **Original** | Re-encoding is skipped for eligible videos regardless of size, codec or network. |
 | **Telegram settings** | The app decides how to process the video. |
 
-The selected mode also applies to subsequent videos. Reloading the plugin resets it to **Auto**.
+The selected mode is saved and applies to subsequent videos. It can also be changed in the plugin settings. A video that is already being sent keeps the mode it was sent with. If a video was sent compressed before, choosing **Original** uploads the source file again.
 
 ## How Auto mode works
 
@@ -78,6 +78,7 @@ For example, an 80 MB H.264 video on Wi-Fi stays original if re-encoding would o
 | Setting | Default | What it controls |
 | --- | --- | --- |
 | Skip compression | On | Enables the plugin's processing rules and mode switcher. |
+| Mode | Auto | Auto, Original or Telegram settings, the same as in the attachment menu. |
 | Smart mode | On | Adds the bitrate and estimated savings checks in Auto mode. |
 | Video codecs | H.264 + H.265 (HEVC) | H.264 only, both codecs or any detected video codec. |
 | Wi-Fi, MB | 100 | Maximum original file size on Wi-Fi in Auto mode. |
@@ -90,6 +91,7 @@ For example, an 80 MB H.264 video on Wi-Fi stays original if re-encoding would o
 - Only local `.mp4` and `.m4v` files are supported.
 - Trimmed, cropped, muted or edited videos (volume, effects) are processed by the app as usual to keep your changes.
 - Stories and round video messages use the standard processing.
+- On some devices the client can't install plugin hooks. The attachment menu button is not available there, so choose the mode in the settings.
 
 Found a bug? [Open an issue](https://github.com/mochensky/no-video-compress/issues) and attach the error log, the name of your client and its version.
 
