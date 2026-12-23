@@ -96,6 +96,7 @@ Found a bug? [Open an issue](https://github.com/mochensky/no-video-compress/issu
 ## Links
 
 - [exteraGram Utilities](https://t.me/exteraPluginsSup/1380)
+- [Sticker, Emoji & GIF Exporter](https://github.com/mochensky/sticker-emoji-gif-exporter) - another plugin by the same author
 
 ## License
 
